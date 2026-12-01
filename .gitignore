@@ -1,0 +1,13 @@
+# User-provided commercial reference fonts
+/Gridular/
+/Gridular.zip
+# Personal font studies and browser recovery data
+/BYX-recovered-settings.json
+/폰트 실험실 열기.url
+**/recovered-settings.local.js
+**/.local/
+**/node_modules/
+*.tar.gz
+*.zip
+# One-off reference inspection, not part of the application
+/grid-lab/scripts/inspect.mjs

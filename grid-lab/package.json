@@ -1,0 +1,22 @@
+{
+  "name": "grid-lab",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node scripts/check.cjs && node scripts/check-ui.cjs",
+    "start": "node scripts/serve.cjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "opentype.js": "^2.0.0",
+    "pdfjs-dist": "^6.5.438"
+  },
+  "devDependencies": {
+    "jsdom": "^29.1.1",
+    "snappyjs": "^0.7.0"
+  }
+}
