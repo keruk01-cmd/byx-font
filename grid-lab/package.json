@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node scripts/check.cjs && node scripts/check-ui.cjs",
+    "test": "node scripts/check.cjs && node scripts/check-ui.cjs && node scripts/check-export.cjs",
     "start": "node scripts/serve.cjs"
   },
   "keywords": [],
@@ -12,7 +12,9 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "fflate": "^0.8.2",
     "opentype.js": "^2.0.0",
+    "paper": "^0.12.18",
     "pdfjs-dist": "^6.5.438"
   },
   "devDependencies": {

@@ -17,11 +17,12 @@ function transform(path,scale,ox,oy,flip=false){const q=new opentype.Path();q.co
 function inkMetrics(rows){let min=rows[0].length,max=-1;for(const row of rows)for(let x=0;x<row.length;x++)if(row[x]==='1'){min=Math.min(min,x);max=Math.max(max,x);}return max<0?{left:0,width:Math.max(1,Math.round(rows[0].length*.45))}:{left:min,width:max-min+1};}
 function specimen(text,s,g=GridSets.generate(s.grid),pixels=90){const {h,d}=GridSets.metrics(s.grid);let x=1.2,y=1.2,max=1;const p=new opentype.Path();for(const c of text){if(c==='\n'){max=Math.max(max,x);x=1.2;y+=h+d+2;continue;}const rows=g[c]||g['?'],ink=inkMetrics(rows);p.extend(transform(geometry(rows,s),1,x-ink.left,y));x+=ink.width+s.tracking;}max=Math.max(max,x);return {path:p,width:max+1.2,height:y+h+d+.8,scale:pixels/h};}
 function svg(text,s,g,pixels=90){const r=specimen(text,s,g,pixels);return '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="폰트 미리보기" viewBox="0 0 '+r.width+' '+r.height+'" width="'+r.width*r.scale+'" height="'+r.height*r.scale+'"><path fill="currentColor" fill-rule="nonzero" d="'+pathData(r.path)+'"/></svg>';}
-function font(s,g,name='BYX Grid Study'){
+function font(s,g,name='BYX Grid Study',options={}){
 const {d,cell}=GridSets.metrics(s.grid),baseline=700-cell/2;
-const gs=[new opentype.Glyph({name:'.notdef',advanceWidth:700,path:transform(geometry(GridSets.generate(s.grid)['□'],s),cell,cell*.8,baseline,true)})];
-for(const [c,rows]of Object.entries(g)){const ink=inkMetrics(rows);gs.push(new opentype.Glyph({name:'uni'+c.codePointAt(0).toString(16).padStart(4,'0'),unicode:c.codePointAt(0),advanceWidth:Math.round((ink.width+s.tracking)*cell),path:transform(geometry(rows,s),cell,cell*(.8-ink.left),baseline,true)}));}
-return new opentype.Font({familyName:name,styleName:'Regular',unitsPerEm:1000,ascender:950,descender:-Math.ceil((d+1)*cell),glyphs:gs});}
+const outline=(rows,left=0)=>{const p=transform(geometry(rows,s),cell,cell*(.8-left),baseline,true);return options.cleanPath?options.cleanPath(p):p;};
+const gs=[new opentype.Glyph({name:'.notdef',advanceWidth:700,path:outline(GridSets.generate(s.grid)['□'])})];
+for(const [c,rows]of Object.entries(g)){const ink=inkMetrics(rows);gs.push(new opentype.Glyph({name:'uni'+c.codePointAt(0).toString(16).padStart(4,'0'),unicode:c.codePointAt(0),advanceWidth:Math.round((ink.width+s.tracking)*cell),path:outline(rows,ink.left)}));}
+return new opentype.Font({familyName:name,styleName:options.styleName||'Regular',weightClass:options.weightClass||400,unitsPerEm:1000,ascender:950,descender:-Math.ceil((d+1)*cell),glyphs:gs});}
 function pathData(p){return p.commands.map(c=>c.type+(['M','L'].includes(c.type)?[c.x,c.y]:c.type==='C'?[c.x1,c.y1,c.x2,c.y2,c.x,c.y]:c.type==='Q'?[c.x1,c.y1,c.x,c.y]:[]).map(n=>Number(n.toFixed(5))).join(' ')).join('');}
 window.GridEngine={defaults,presets,clean,geometry,transform,specimen,svg,font,pathData,inkMetrics};
 })();

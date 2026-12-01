@@ -21,7 +21,8 @@ All font libraries are local; the application works without a server or network.
 - Named settings include parameters, text, view options and all visited grids' edited skeletons. Switching grids preserves each grid's edits.
 - Browser-local autosave, named save/restore/update, deletion undo, and versioned JSON export/import. Import replaces the current working state and saved list. JSON also works across devices and file/HTTP/hosted origins.
 - Older version-1 saves and JSON files migrate to version 2; the original localStorage key remains intact.
-- Static OTF and SVG export use the same geometry as the specimen. Final contour cleanup, optical corrections, kerning, hinting and variable-font interpolation are separate production work.
+- Static OTF and SVG export start from the same geometry as the specimen. OTF export unions overlapping contours with Paper.js and rounds absolute coordinates before CFF encoding. Live preview and SVG keep the original geometry. Optical corrections, kerning, hinting and variable-font interpolation remain separate production work.
+- The family ZIP exports Regular (current setting), Bold, ExtraBold and Heavy, plus geometry JSON. Heavier variants increase module weight up to 1.55 and adjust tracking to retain the original ink gap. See [export details and local packages](../docs/OTF_EXPORT.md).
 
 The Gridular and Neue Pixel font binaries are not included. Gridular can be opened as a local, unmodified reference font. No uploaded file leaves the browser.
 
@@ -29,4 +30,6 @@ The Gridular and Neue Pixel font binaries are not included. Gridular can be open
 
 `npm test` checks 63 grid/shape/join OTF round trips, fillet tangencies and validity, all ASCII mappings, JSON migration/validation, and DOM interactions for typing, grid switching, editing, named saves, reloads and undo.
 
-The geometry test renders `.local/geometry-review.png` for visual inspection. DOM tests are not a substitute for a final visual browser review.
+The export test also checks 656 glyph silhouettes, family/style names, weight classes, style linking and native font rendering. Run `node scripts/check-export.cjs <settings-json>` for a specific saved design.
+
+The tests render `.local/geometry-review.png` and `.local/export-review.png` for visual inspection. DOM tests are not a substitute for a final visual browser review; the new download buttons still need an end-to-end browser check.
