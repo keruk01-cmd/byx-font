@@ -9,6 +9,11 @@ function cleanPath(path){
   // Union simple components in turn. Self-union of an already overlapping
   // CompoundPath can misclassify coincident module edges as holes.
   for(const child of source.children){
+   // Resolve exact tangencies before the boolean union. At font-unit scale
+   // this one-part-per-million overlap is below .001 units, well below
+   // the final integer quantization step. Without it, touching circular runs
+   // can leave reversed internal contours (notably Ultra Round '&' and 'X').
+   child.scale(1.000001,child.bounds.center);
    if(!result){result=child.clone({insert:false});continue;}
    const next=result.unite(child,{insert:false});result.remove();result=next;
   }

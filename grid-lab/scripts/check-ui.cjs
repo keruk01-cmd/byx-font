@@ -5,7 +5,8 @@ const dom=new JSDOM(html,{url:'https://byx.local/',runScripts:'outside-only',pre
 w.loadedFonts=[];w.FontFace=class{constructor(family,buffer){this.family=family;this.buffer=buffer;this.font=opentype.parse(buffer);}async load(){return this;}};
 Object.defineProperty(w.document,'fonts',{value:{add:f=>w.loadedFonts.push(f),delete:f=>{w.loadedFonts=w.loadedFonts.filter(x=>x!==f);}}});
 if(storage)w.localStorage.setItem('byx-grid-v2',storage);
-for(const f of ['opentype.min','glyphs','symbols','grids','fillet','engine','model','app'])w.eval(fs.readFileSync('dist/'+f+'.js','utf8'));return dom;}
+w.paper=require('./export-runtime.cjs').paper;
+for(const f of ['opentype.min','glyphs','symbols','grids','fillet','engine','fflate.min','export','model','app'])w.eval(fs.readFileSync('dist/'+f+'.js','utf8'));return dom;}
 async function main(){
 const dom=setup(),w=dom.window,d=w.document,$=id=>d.getElementById(id),change=id=>$(id).dispatchEvent(new w.Event('change')),input=id=>$(id).dispatchEvent(new w.Event('input')),points=()=>[...$('glyph-editor').querySelectorAll('button')];
 await new Promise(r=>setTimeout(r,0));assert.equal(w.loadedFonts.length,1);assert($('sample').style.fontFamily.includes('BYXLive'));assert.equal($('preview'),null);assert.equal($('glyph-preview'),null);assert.equal($('sample').wrap,'soft');
@@ -15,10 +16,13 @@ const first=points()[0],before=first.getAttribute('aria-pressed'),path=$('glyph-
 assert.notEqual(points()[0].getAttribute('aria-pressed'),before);assert.notEqual($('glyph-editor').querySelector('path').getAttribute('d'),path);assert.equal(d.activeElement,first);
 $('grid-size').value='6x9';change('grid-size');assert.equal(points().length,72);
 $('grid-size').value='3x4';change('grid-size');assert.notEqual(points()[0].getAttribute('aria-pressed'),before);
+$('straight').checked=true;change('straight');
 $('setting-name').value='My 3x4';$('save').click();assert.equal($('count').textContent,'1');
 const stored=w.localStorage.getItem('byx-grid-v2'),data=JSON.parse(stored);assert.equal(data.saved[0].text,'CUSTOM ↗ ₩\n0123');assert.equal(data.saved[0].state.grid,'3x4');
+assert.equal(data.saved[0].state.straight,true);
 $('grid-size').value='8x12';change('grid-size');$('saved').querySelector('button').click();assert.equal($('grid-size').value,'3x4');assert.equal($('sample').value,'CUSTOM ↗ ₩\n0123');
 const fresh=setup(stored);assert.equal(fresh.window.document.getElementById('grid-size').value,'3x4');assert.equal(fresh.window.document.getElementById('sample').value,'CUSTOM ↗ ₩\n0123');
+assert.equal(fresh.window.document.getElementById('straight').checked,true);
 const st=d.createElement('style');st.textContent=fs.readFileSync('dist/style.css','utf8');d.head.append(st);
 assert.equal(w.getComputedStyle(points()[0]).width,'24px');assert.equal(w.getComputedStyle(points()[0]).backgroundColor,'rgba(0, 0, 0, 0)');
 assert.equal(w.getComputedStyle($('sample')).overflowWrap,'anywhere');assert.equal(w.getComputedStyle($('sample')).whiteSpace,'pre-wrap');

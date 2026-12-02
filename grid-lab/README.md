@@ -33,3 +33,10 @@ The Gridular and Neue Pixel font binaries are not included. Gridular can be open
 The export test also checks 656 glyph silhouettes, family/style names, weight classes, style linking and native font rendering. Run `node scripts/check-export.cjs <settings-json>` for a specific saved design.
 
 The tests render `.local/geometry-review.png` and `.local/export-review.png` for visual inspection. DOM tests are not a substitute for a final visual browser review; the new download buttons still need an end-to-end browser check.
+# 2026-12-02 렌더링 개선
+
+- 실시간 입력창도 다운로드 OTF와 같은 윤곽 합치기·좌표 정수화를 적용해 큰 포인트의 겹침에 따른 깨짐을 방지합니다.
+- 형태 설정의 **직선 구간 매끈하게 연결**을 켜면 가로·세로로 인접한 포인트를 일정한 두께로 연결하고 획 끝의 둥근 모양을 유지합니다. 대각선 연결은 기존 설정을 따릅니다.
+- 기존 세팅의 기본값은 꺼짐입니다. 옵션은 세팅·JSON·SVG·OTF 및 4종 ZIP에 반영됩니다.
+- 연속 직선 구간은 하나의 윤곽으로 생성합니다. 개별 원과 연결 사각형을 합치는 과정에서 `0` 왼쪽 아래나 `1` 수직선 한쪽이 울퉁불퉁해지는 문제를 수정했습니다.
+- `npm test`에는 최소·최대 포인트 크기, 직선 측면, 둥근 끝, 빈 칸, 252개 글자의 OTF 윤곽 비교와 중간 크기 216개 `0`·`1`의 실제 CFF 양쪽 직선 검증이 포함됩니다.

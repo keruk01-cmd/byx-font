@@ -1,5 +1,7 @@
 # BYX Font
 
+최신 배포본은 세팅 08 기반 **BYX GRID 21종**입니다. BYX GRID·Round·Ultra Round에 각각 ExtraLight부터 Heavy까지 7가지 두께와 LINE Seed KR 한글을 포함합니다. OTF·WOFF2 전체 패키지와 Windows 일괄 설치 ZIP은 로컬 `font-releases/`에 보관합니다. [웹사이트 적용 및 일괄 설치 안내](docs/WEBFONT_USAGE.md), [최신 작업 상태](docs/STATUS_2026-12-02.md)를 참고하세요.
+
 그리드 기반 BYX 전용 폰트를 설계하고, 형태를 비교하고, 글자 골격을 편집하는 실험실입니다.
 
 ## 실행

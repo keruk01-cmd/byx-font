@@ -8,7 +8,7 @@ const revision=++liveFontRevision;
 if(typeof FontFace==='undefined'||!document.fonts){$('live-font-status').textContent='이 브라우저는 실시간 폰트 로딩을 지원하지 않습니다. 최신 Chrome 또는 Edge에서 열어주세요.';return;}
 $('live-font-status').textContent='폰트 갱신 중…';
 try{
-const family='BYXLive'+revision,buffer=E.font(s,g,family).toArrayBuffer(),face=new FontFace(family,buffer);
+const family='BYXLive'+revision,buffer=GridExport.font(s,g,family).toArrayBuffer(),face=new FontFace(family,buffer);
 await face.load();if(revision!==liveFontRevision)return;
 document.fonts.add(face);$('sample').style.fontFamily='"'+family+'", sans-serif';
 if(liveFace)document.fonts.delete(liveFace);liveFace=face;
@@ -63,6 +63,7 @@ function requestRender(){cancelAnimationFrame(frame);frame=requestAnimationFrame
 function render(){
 const s=state(),g=glyphs();for(const k of ['weight','size','round','bridge','tracking']){$(k).value=s[k];if(document.activeElement!==$(k+'-out'))$(k+'-out').value=s[k].toFixed(2);}
 $('round').disabled=$('round-out').disabled=s.shape!=='round';$('bridge').disabled=$('bridge-out').disabled=s.join==='none';$('grid-size').value=s.grid;
+$('straight').checked=s.straight;
 $('zoom').value=current.view.zoom;if(document.activeElement!==$('zoom-out'))$('zoom-out').value=current.view.zoom;$('grid').checked=current.view.grid;document.body.classList.toggle('dark',current.view.dark);
 document.querySelectorAll('[data-shape]').forEach(b=>{b.classList.toggle('active',b.dataset.shape===s.shape);b.setAttribute('aria-pressed',b.dataset.shape===s.shape);});
 document.querySelectorAll('[data-join]').forEach(b=>{b.classList.toggle('active',b.dataset.join===s.join);b.setAttribute('aria-pressed',b.dataset.join===s.join);});
@@ -87,6 +88,7 @@ document.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>apply({...stat
 $('sample').value=current.text;$('sample').oninput=()=>{current.text=$('sample').value;requestRender();persist();};
 $('zoom').oninput=()=>{current.view.zoom=+$('zoom').value;requestRender();persist();};
 $('grid').onchange=()=>{current.view.grid=$('grid').checked;render();persist();};
+$('straight').onchange=()=>apply({...state(),straight:$('straight').checked});
 $('reset').onclick=()=>apply({...E.defaults,grid:state().grid});
 $('theme').onclick=()=>{current.view.dark=!current.view.dark;render();persist();};
 for(const b of document.querySelectorAll('[data-sample]'))b.onclick=()=>{current.text=b.dataset.sample;$('sample').value=current.text;render();persist();};

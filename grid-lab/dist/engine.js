@@ -1,15 +1,23 @@
 /* Shared geometry for previews and exports. */
 (function(){
-const defaults={grid:'5x7',shape:'square',weight:1,size:1,round:.18,join:'fillet',bridge:.22,tracking:1};
+const defaults={grid:'5x7',shape:'square',weight:1,size:1,round:.18,join:'fillet',bridge:.22,tracking:1,straight:false};
 const presets=[{name:'Regular',shape:'square',round:0,join:'none'},{name:'Round',shape:'round',round:.2,join:'fillet'},{name:'Ultra Round',shape:'round',round:.5,join:'fillet'},{name:'Dots',shape:'circle',size:.75,join:'none'},{name:'Light',weight:.65,size:.9,join:'fillet'},{name:'Bold',weight:1.4,join:'fillet'}];
 const ranges={weight:[.55,1.55],size:[.4,1.35],round:[0,.5],bridge:[.05,1],tracking:[.3,3]};
-function clean(s){s=s||{};const o={...defaults};for(const [k,[a,b]]of Object.entries(ranges))if(Number.isFinite(s[k]))o[k]=Math.max(a,Math.min(b,s[k]));if(['square','round','circle'].includes(s.shape))o.shape=s.shape;if(['none','fillet','chamfer'].includes(s.join))o.join=s.join;if(GridSets.options.includes(s.grid))o.grid=s.grid;return o;}
+function clean(s){s=s||{};const o={...defaults};for(const [k,[a,b]]of Object.entries(ranges))if(Number.isFinite(s[k]))o[k]=Math.max(a,Math.min(b,s[k]));if(['square','round','circle'].includes(s.shape))o.shape=s.shape;if(['none','fillet','chamfer'].includes(s.join))o.join=s.join;if(GridSets.options.includes(s.grid))o.grid=s.grid;o.straight=s.straight===true;return o;}
 function geometry(rows,s){
 const p=new opentype.Path(),{w,h,rx,ry}=GridFillet.shape(s);
-function rect(cx,cy){const x=cx-w/2,y=cy-h/2,k=.5522847498;
+function rect(cx,cy,width=w,height=h){const w=width,h=height,x=cx-w/2,y=cy-h/2,k=.5522847498;
 p.moveTo(x+rx,y);p.lineTo(x+w-rx,y);p.curveTo(x+w-rx+k*rx,y,x+w,y+ry-k*ry,x+w,y+ry);p.lineTo(x+w,y+h-ry);p.curveTo(x+w,y+h-ry+k*ry,x+w-rx+k*rx,y+h,x+w-rx,y+h);p.lineTo(x+rx,y+h);p.curveTo(x+rx-k*rx,y+h,x,y+h-ry+k*ry,x,y+h-ry);p.lineTo(x,y+ry);p.curveTo(x,y+ry-k*ry,x+rx-k*rx,y,x+rx,y);p.close();}
 const on=(x,y)=>rows[y]?.[x]==='1';
-for(let y=0;y<rows.length;y++)for(let x=0;x<rows[y].length;x++)if(on(x,y))rect(x,y);
+// Build each maximal straight run as one contour. Unioning individual circles
+// with tangent bridge rectangles can drop coincident edges in the CFF cleanup.
+for(let y=0;y<rows.length;y++)for(let x=0;x<rows[y].length;x++)if(on(x,y)){
+if(!s.straight){rect(x,y);continue;}
+const horizontal=on(x-1,y)||on(x+1,y),vertical=on(x,y-1)||on(x,y+1);
+if(!horizontal&&!vertical)rect(x,y);
+if(horizontal&&!on(x-1,y)){let end=x+1;while(on(end+1,y))end++;rect((x+end)/2,y,w+end-x,h);}
+if(vertical&&!on(x,y-1)){let end=y+1;while(on(x,end+1))end++;rect(x,(y+end)/2,w,h+end-y);}
+}
 if(s.join!=='none'){const j=GridFillet.joint(s).path;for(let y=0;y<rows.length-1;y++)for(let x=0;x<rows[y].length;x++)if(on(x,y))for(const dx of [-1,1])if(on(x+dx,y+1)&&!on(x+dx,y)&&!on(x,y+1)){
 const q=new opentype.Path();q.commands=j.commands.map(c=>{const o={type:c.type};for(const k of ['x','x1','x2'])if(k in c)o[k]=c[k]*dx+x;for(const k of ['y','y1','y2'])if(k in c)o[k]=c[k]+y;return o;});if(dx===-1)GridFillet.orient(q);p.extend(q);}}
 return p;}

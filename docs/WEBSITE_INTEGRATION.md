@@ -1,5 +1,9 @@
 # BYX 웹사이트 연동 계획
 
+## 최신 패키지와 적용 안내
+
+세팅 08 기반 **BYX GRID 21종**과 WOFF2·CSS 패키지가 완성되었습니다. [웹폰트 사용법](WEBFONT_USAGE.md)에 파일 배치, CSS 연결, BYX 사이트의 `--font-display` 적용 예시를 정리했습니다. 아래 세팅 05/V2-ROUND 후보 내용은 초기 검토 기록입니다. 현재는 BYX GRID의 모서리 스타일·굵기·적용 범위를 결정하면 됩니다. 운영 사이트 반영과 자동 배포 연결은 아직 수행하지 않았습니다.
+
 ## 확인한 대상
 
 - 저장소: https://github.com/keruk01-cmd/byx_website

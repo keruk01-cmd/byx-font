@@ -36,5 +36,14 @@ for(const shape of ['round','circle'])for(const join of ['fillet','chamfer']){
  assert(mismatch/ink<.035,shape+' '+join+' silhouette');
 }
 assert.throws(()=>X.variants({...s,weight:1.55}));
+// Exact circle tangencies previously produced reversed internal contours in
+// the merged CFF even though the nonzero SVG preview looked correct.
+for(const char of ['&','X']){
+ const state={...E.defaults,shape:'round',round:.5,size:1,weight:1,bridge:.5,straight:true};
+ const raw=E.font(state,g),bytes=X.font(state,{[char]:g[char]},'Tangency QA').toArrayBuffer(),parsed=opentype.parse(bytes);
+ const a=pixels(raw.charToGlyph(char).path,'nonzero'),b=pixels(parsed.charToGlyph(char).path,'evenodd');let mismatch=0,ink=0;
+ for(let k=3;k<a.length;k+=4){if(a[k]>127||b[k]>127)ink++;if((a[k]>127)!==(b[k]>127))mismatch++;}
+ assert(mismatch/ink<.01,`${char}: exact tangency changed the silhouette by ${100*mismatch/ink}%`);
+}
 fs.mkdirSync('.local',{recursive:true});fs.writeFileSync('.local/export-review.png',sheet.toBuffer('image/png'));
 console.log(`${compared} exported glyphs: original nonzero vs cleaned CFF even-odd fill; max raster difference ${(worst*100).toFixed(2)}%. Names, weight classes, style linking and native font rendering passed.`);

@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node scripts/check.cjs && node scripts/check-ui.cjs && node scripts/check-export.cjs",
+    "test": "node scripts/check.cjs && node scripts/check-ui.cjs && node scripts/check-export.cjs && node scripts/check-straight.cjs",
     "start": "node scripts/serve.cjs"
   },
   "keywords": [],
